@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة قيادة أرجوان للمحاماة - خطة المحتوى الاستراتيجية</title>
+    <!-- خط كايرو -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- إعدادات الألوان المخصصة للهوية الجديدة -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#354A69',   /* الكحلي/الأزرق الداكن */
+                            light: '#A49379',  /* البيج/الرملي */
+                            accent: '#E5D5A4'  /* الزيتي/الذهبي (تم تفتيحه جداً) */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (مكتبة التعامل مع ملفات الإكسيل) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    
+    <style>
+        * { font-family: 'Cairo', sans-serif; }
+
+        body {
+            /* تدرج لوني أغمق يعتمد على الكحلي الداكن جداً والأسود */
+            background: linear-gradient(135deg, #0f172a 0%, #1c283a 50%, #020617 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            padding-bottom: 100px; /* مساحة للشريط السفلي */
+        }
+
+        /* تأثير الزجاج */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(164, 147, 121, 0.15); /* إطار بلون البيج الشفاف */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* تأثير الجزيئات المضيئة متوافق مع الهوية */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(164, 147, 121, 0.4) 0%, rgba(164, 147, 121, 0) 70%);
+            border-radius: 50%;
+            user-select: none;
+            z-index: 0;
+            animation: float-up linear infinite;
+        }
+
+        @keyframes float-up {
+            from { transform: translateY(105vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.5; }
+            to { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* تحسينات السكرول بار */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        /* استخدام درجة شفافة من اللون الذهبي الفاتح الجديد */
+        ::-webkit-scrollbar-thumb { background: rgba(229, 213, 164, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(229, 213, 164, 0.8); }
+
+        /* رسالة التنبيه (Toast) */
+        #toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 100;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="selection:bg-brand-accent/30">
+
+    <div id="particles-container"></div>
+
+    <!-- رسالة التنبيه المخصصة -->
+    <div id="toast" class="bg-brand-dark border border-brand-accent text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 font-bold">
+        <i data-lucide="check-circle" class="w-5 h-5 text-brand-accent"></i>
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <div class="relative z-10 container mx-auto px-4 py-8 max-w-6xl">
+        
+        <!-- الهيدر -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+            <div class="flex items-center gap-4">
+                <!-- الشعار الجديد بدون خلفية بيضاء وبطريقة مدمجة وعصرية -->
+                <img 
+                  src="https://www.image2url.com/r2/default/images/1776167770987-bbbd4e0f-2146-4d29-88b3-bb3c380df7ff.png" 
+                  alt="شعار مكتب أرجوان" 
+                  class="w-[280px] h-auto object-contain drop-shadow-2xl transition-transform hover:scale-105"
+                  onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='flex';"
+                />
+                <div id="fallback-logo" style="display: none;" class="items-center gap-2 text-3xl font-bold text-brand-light bg-brand-dark/50 px-8 py-4 rounded-xl backdrop-blur-md border border-brand-light/30">
+                    <i data-lucide="scale" class="w-8 h-8 text-brand-accent"></i>
+                    أرجوان <span class="text-brand-accent">للمحاماة</span>
+                </div>
+            </div>
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-white to-brand-light flex items-center gap-3 justify-center md:justify-end">
+                    <i data-lucide="building-2" class="w-8 h-8 text-brand-accent"></i>
+                    لوحة القيادة الاستراتيجية
+                </h1>
+                <p class="text-brand-light/80 mt-2">خطة المحتوى B2B | قطاع التشييد، العقارات، والشركات</p>
+            </div>
+        </header>
+
+        <!-- التوجيه الاستراتيجي -->
+        <div class="glass-card rounded-2xl p-6 mb-10 border-t-4 border-t-brand-accent">
+            <div class="flex items-center gap-3 mb-4 text-brand-light">
+                <i data-lucide="briefcase" class="w-6 h-6 text-brand-accent"></i>
+                <h2 class="text-xl font-bold text-white">التوجيه الاستراتيجي (نموذج العمل الجديد)</h2>
+            </div>
+            <p class="text-gray-200 leading-relaxed mb-4">
+                الهدف الأساسي لمحتوى مكتب "أرجوان (حسين شافعي)" هو التمركز كمرجع قانوني رائد في <span class="text-brand-light font-bold">قوانين التشييد، الهندسة، والتجارة</span>. 
+                لن نبيع مجرد "خدمات قانونية"، بل سنقدم <span class="text-brand-accent font-bold text-lg">الهندسة الوقائية للعقود</span>. 
+                محتوانا موجه للشركات والمطورين العقاريين، وسنعتمد على منصة <span class="text-blue-400 font-bold">LinkedIn</span> كقناة رئيسية لترسيخ مفهوم "التميز الأرجواني" الذي يدمج الخبرة القانونية بالواقع العملي لقطاع التشييد.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <span class="bg-brand-dark/40 text-brand-light text-xs px-3 py-1 rounded-full border border-brand-light/20">التكتيك: القيادة الفكرية (Thought Leadership)</span>
+                <span class="bg-brand-dark/40 text-brand-light text-xs px-3 py-1 rounded-full border border-brand-light/20">الأسلوب: مؤسسي، استباقي، ومبني على البيانات</span>
+                <span class="bg-brand-accent/20 text-brand-accent text-xs px-3 py-1 rounded-full border border-brand-accent/30">الميزة التنافسية: إدارة ذكية للنزاعات وعقود الفيديك (FIDIC)</span>
+            </div>
+        </div>
+
+        <!-- الفلاتر -->
+        <div class="flex flex-wrap gap-2 mb-8 justify-center filter-buttons" id="filter-container">
+            <!-- ستتم تعبئتها بواسطة JS -->
+        </div>
+
+        <!-- الجدول (ديسكتاب) -->
+        <div class="hidden md:block overflow-hidden rounded-2xl glass-card border-none shadow-2xl">
+            <table class="w-full text-right">
+                <thead>
+                    <tr class="bg-brand-dark/60 text-brand-light border-b border-brand-light/20">
+                        <th class="p-4 font-bold w-24">اليوم</th>
+                        <th class="p-4 font-bold">المرحلة</th>
+                        <th class="p-4 font-bold">المنصة</th>
+                        <th class="p-4 font-bold w-1/4">الشريحة المستهدفة</th>
+                        <th class="p-4 font-bold w-2/5">الفكرة والمحتوى</th>
+                        <th class="p-4 font-bold">الهدف (ROI)</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body" class="divide-y divide-white/5 bg-brand-dark/20">
+                    <!-- ستتم تعبئتها بواسطة JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- الكروت (جوال) -->
+        <div id="mobile-cards" class="md:hidden space-y-4">
+            <!-- ستتم تعبئتها بواسطة JS -->
+        </div>
+
+    </div>
+
+    <!-- شريط الإجراءات المخفي (يظهر عند النزول للأسفل) -->
+    <div id="action-bar" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 flex flex-row flex-wrap justify-center w-[95%] md:w-auto gap-3 transition-all duration-500 opacity-0 translate-y-10 pointer-events-none z-50 bg-[#0f172a]/90 backdrop-blur-xl p-4 rounded-2xl border border-brand-accent/40 shadow-[0_10px_40px_rgba(0,0,0,0.7)]">
+        
+        <button onclick="downloadExcel()" class="flex items-center justify-center gap-2 bg-brand-accent hover:bg-brand-light text-brand-dark px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg hover:shadow-brand-accent/50">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i> تحميل القالب (إكسيل)
+        </button>
+        
+        <label class="flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-dark/70 text-brand-light px-6 py-2.5 rounded-xl border border-brand-light/30 text-sm font-bold transition-all cursor-pointer shadow-lg">
+            <i data-lucide="upload-cloud" class="w-5 h-5"></i> تحديث البيانات
+            <!-- قبول ملفات الإكسيل فقط -->
+            <input type="file" id="upload-template" class="hidden" accept=".xlsx, .xls" onchange="uploadExcel(event)">
+        </label>
+
+    </div>
+
+    <script>
+        // تعريف البيانات الأساسية
+        const contentPlan = [
+            { id: 1, day: 'اليوم 1', stage: 'الوعي', platform: 'لينكد إن', icon: 'linkedin', target: 'شركات المقاولات الكبرى', idea: 'مقال: "3 أخطاء قاتلة في عقود الفيديك (FIDIC) تكبد شركات المقاولات ملايين الريالات" - شرح كيف يمكن لتعديلات بسيطة تجنب النزاعات.', angle: 'الهندسة الوقائية للعقود', roi: 'بناء سلطة معرفية في القطاع', color: 'bg-brand-dark/80 text-brand-light border-brand-light/30' },
+            { id: 2, day: 'اليوم 3', stage: 'الوعي', platform: 'إكس (Twitter)', icon: 'twitter', target: 'المطورون العقاريون', idea: 'سلسلة تغريدات (Thread): تكلفة معالجة النزاعات التجارية vs تكلفة الصياغة الوقائية للعقود. لغة الأرقام تتحدث.', angle: 'تقليل الهدر المالي والزمني', roi: 'جذب الانتباه للأثر المالي', color: 'bg-brand-dark/80 text-brand-light border-brand-light/30' },
+            { id: 3, day: 'اليوم 5', stage: 'الاهتمام', platform: 'لينكد إن (Carousel)', icon: 'linkedin', target: 'المكاتب الهندسية (PMO)', idea: 'إنفوجرافيك متعدد: "5 خطوات للإدارة الذكية للنزاعات في المشاريع الإنشائية المتعثرة لضمان استمراريتها".', angle: 'دمج الخبرة القانونية بالواقع العملي', roi: 'رفع التفاعل (Engagement)', color: 'bg-brand-accent/20 text-brand-accent border-brand-accent/30' },
+            { id: 4, day: 'اليوم 8', stage: 'الاهتمام', platform: 'الموقع / مدونة', icon: 'globe', target: 'الشركات التجارية الناشئة', idea: 'مقال مفصل: "لماذا تحتاج شركتك الناشئة إلى استراتيجية قانونية استباقية قبل التوسع؟" وكيف نحمي استثماراتك.', angle: 'خلق بيئة نمو آمنة', roi: 'زيادة زيارات الموقع (SEO)', color: 'bg-brand-accent/20 text-brand-accent border-brand-accent/30' },
+            { id: 5, day: 'اليوم 10', stage: 'الوعي', platform: 'إكس (Twitter)', icon: 'twitter', target: 'رواد الأعمال وصناع القرار', idea: 'تغريدة قصيرة مع فيديو: "الفرق بين المحامي التقليدي والمستشار الشريك (التميز الأرجواني)".', angle: 'إبراز الميزة التنافسية (USP)', roi: 'الوعي بالعلامة التجارية', color: 'bg-brand-dark/80 text-brand-light border-brand-light/30' },
+            { id: 6, day: 'اليوم 12', stage: 'القرار', platform: 'لينكد إن', icon: 'linkedin', target: 'المؤسسات والجهات المتعاقدة', idea: 'دراسة حالة (مجهلة): كيف ساعدنا شركة مقاولات كبرى في تجنب تحكيم مكلف عبر إعادة صياغة ملاحق العقد في الوقت المناسب.', angle: 'الدليل الاجتماعي والنتائج', roi: 'طلبات استشارات مباشرة', color: 'bg-brand-light/20 text-brand-light border-brand-light/40' },
+            { id: 7, day: 'اليوم 15', stage: 'القرار', platform: 'إعلانات لينكد إن', icon: 'target', target: 'مدراء الإدارات القانونية / CEO', idea: 'إعلان موجه للمناصب العليا: "احصل على تدقيق قانوني أولي لمخاطر مشروعك القادم مع مكتب أرجوان".', angle: 'دعوة لاتخاذ إجراء مباشر (CTA)', roi: 'توليد عملاء محتملين (Leads)', color: 'bg-brand-light/20 text-brand-light border-brand-light/40' },
+            { id: 8, day: 'اليوم 17', stage: 'الولاء', platform: 'النشرة البريدية', icon: 'mail', target: 'العملاء الحاليين', idea: 'تقرير حصري: "أبرز التحديثات التشريعية في قطاع التشييد والهندسة في المملكة للربع الحالي وكيف تؤثر على عقودكم".', angle: 'دور المستشار الشريك', roi: 'تجديد عقود الاستشارات', color: 'bg-white/10 text-white border-white/20' },
+            { id: 9, day: 'اليوم 20', stage: 'الاهتمام', platform: 'لينكد إن', icon: 'linkedin', target: 'شركات المحاسبة / شركاء محتملين', idea: 'منشور تعاوني أو دعوة لشراكة: تكامل التغطية القانونية الفنية مع المراجعة المالية لتقليل مخاطر الشركات.', angle: 'توسيع شبكة الشراكات الاستراتيجية', roi: 'تفعيل الإحالات (Referrals)', color: 'bg-brand-accent/20 text-brand-accent border-brand-accent/30' },
+            { id: 10, day: 'اليوم 22', stage: 'القرار', platform: 'رسائل مباشرة / إيميل', icon: 'send', target: 'شركات العقارات والإنشاءات', idea: 'عرض تقديم خدمات الدراسات القانونية للمشاريع الرأسمالية الكبرى قبل البدء بالتنفيذ.', angle: 'الاستباقية في تقديم الخدمات', roi: 'إغلاق صفقات كبرى', color: 'bg-brand-light/20 text-brand-light border-brand-light/40' },
+            { id: 11, day: 'اليوم 25', stage: 'الوعي', platform: 'إكس (Twitter)', icon: 'twitter', target: 'القطاع التجاري العام', idea: 'تغريدة تفاعلية: "ما هو أكبر تحدي قانوني تواجهه في إدارة مشاريعك الحالية؟" مع ردود سريعة من فريق المكتب.', angle: 'التفاعل وبناء المجتمع', roi: 'فهم أعمق لألم العميل', color: 'bg-brand-dark/80 text-brand-light border-brand-light/30' },
+            { id: 12, day: 'اليوم 28', stage: 'الولاء', platform: 'دعوة خاصة (واتساب)', icon: 'phone', target: 'كبار العملاء (VIP)', idea: 'دعوة حصرية لحضور "ورشة عمل توعوية مغلقة" يقدمها المكتب حول التعاملات القانونية الحديثة في قطاع الأعمال.', angle: 'تعزيز العلاقات المستدامة', roi: 'رفع القيمة الدائمة للعميل (LTV)', color: 'bg-white/10 text-white border-white/20' }
+        ];
+
+        let currentFilter = 'الكل';
+        const stages = ['الكل', 'الوعي', 'الاهتمام', 'القرار', 'الولاء'];
+
+        // تهيئة الجزيئات المضيئة
+        const particlesContainer = document.getElementById('particles-container');
+        for (let i = 0; i < 25; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 90 + 20; 
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.bottom = '-' + size + 'px';
+            particle.style.animationDuration = (Math.random() * 12 + 8) + 's';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // إظهار/إخفاء الأزرار المخفية عند النزول لأسفل الصفحة
+        window.addEventListener('scroll', () => {
+            const actionBar = document.getElementById('action-bar');
+            // إظهار الشريط إذا تم التمرير للأسفل بمسافة معينة 
+            if (window.scrollY > 150) {
+                actionBar.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+                actionBar.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            } else {
+                actionBar.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+                actionBar.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            }
+        });
+
+        // رسالة التنبيه
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // دالة تحميل القالب بصيغة Excel (XLSX)
+        function downloadExcel() {
+            // تحويل البيانات لتناسب أعمدة الإكسيل العربية
+            const exportData = contentPlan.map(item => ({
+                'المعرف': item.id,
+                'اليوم': item.day,
+                'المرحلة': item.stage,
+                'المنصة': item.platform,
+                'الأيقونة (اختياري)': item.icon,
+                'الشريحة المستهدفة': item.target,
+                'الفكرة والمحتوى': item.idea,
+                'الزاوية الاستراتيجية': item.angle,
+                'الهدف المتوقع': item.roi,
+                'اللون (للمبرمج)': item.color
+            }));
+
+            // إنشاء ورقة عمل (Worksheet)
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            
+            // ضبط اتجاه الورقة من اليمين لليسار
+            if(!worksheet['!views']) worksheet['!views'] = [];
+            worksheet['!views'].push({ rightToLeft: true });
+
+            // إنشاء ملف (Workbook) وإضافة الورقة إليه
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "خطة المحتوى");
+
+            // تحميل الملف
+            XLSX.writeFile(workbook, "Orjwan_Content_Plan.xlsx");
+            showToast("تم تحميل ملف الإكسيل بنجاح!");
+        }
+
+        // دالة رفع وتحديث البيانات من ملف Excel (XLSX)
+        function uploadExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    // قراءة أول ورقة في الملف
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // تحويل بيانات الورقة إلى مصفوفة JSON
+                    const json = XLSX.utils.sheet_to_json(worksheet);
+
+                    if (json && json.length > 0) {
+                        contentPlan.length = 0; // تفريغ المصفوفة الحالية
+                        
+                        // إعادة تعيين البيانات
+                        json.forEach((item, index) => {
+                            contentPlan.push({
+                                id: item['المعرف'] || index + 1,
+                                day: item['اليوم'] || '',
+                                stage: item['المرحلة'] || '',
+                                platform: item['المنصة'] || '',
+                                icon: item['الأيقونة (اختياري)'] || 'check-circle',
+                                target: item['الشريحة المستهدفة'] || '',
+                                idea: item['الفكرة والمحتوى'] || '',
+                                angle: item['الزاوية الاستراتيجية'] || '',
+                                roi: item['الهدف المتوقع'] || '',
+                                color: item['اللون (للمبرمج)'] || 'bg-brand-dark/80 text-brand-light border-brand-light/30'
+                            });
+                        });
+
+                        render();
+                        showToast("تم تحديث البيانات من الإكسيل بنجاح!");
+                    } else {
+                        alert('الملف فارغ أو لا يحتوي على بيانات صحيحة.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('حدث خطأ أثناء قراءة الملف، يرجى التأكد من رفع ملف إكسيل (.xlsx) صحيح.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            
+            // إعادة ضبط حقل الإدخال
+            event.target.value = ''; 
+        }
+
+        // تهيئة الفلاتر
+        const filterContainer = document.getElementById('filter-container');
+        stages.forEach(stage => {
+            const btn = document.createElement('button');
+            btn.className = `px-6 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-md border shadow-lg ${stage === currentFilter ? 'bg-brand-accent text-brand-dark border-brand-accent shadow-brand-accent/30' : 'bg-brand-dark/50 text-brand-light border-brand-light/20 hover:bg-brand-dark'}`;
+            btn.innerText = stage;
+            btn.onclick = () => {
+                currentFilter = stage;
+                render();
+            };
+            filterContainer.appendChild(btn);
+        });
+
+        // رندر البيانات في الجدول والكروت
+        function render() {
+            const filtered = currentFilter === 'الكل' ? contentPlan : contentPlan.filter(i => i.stage === currentFilter);
+            
+            // تحديث ألوان أزرار الفلترة
+            Array.from(filterContainer.children).forEach(btn => {
+                if(btn.innerText === currentFilter) {
+                    btn.className = "px-6 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-md border shadow-lg bg-brand-accent text-brand-dark border-brand-accent shadow-brand-accent/30";
+                } else {
+                    btn.className = "px-6 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-md border shadow-lg bg-brand-dark/50 text-brand-light border-brand-light/20 hover:bg-brand-dark";
+                }
+            });
+
+            // تحديث الجدول
+            const tableBody = document.getElementById('table-body');
+            tableBody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-brand-dark/40 transition-colors group">
+                    <td class="p-4 border-b border-brand-light/10 text-brand-accent font-bold">${item.day || '-'}</td>
+                    <td class="p-4 border-b border-brand-light/10"><span class="px-3 py-1 rounded-lg text-xs font-bold border ${item.color}">${item.stage}</span></td>
+                    <td class="p-4 border-b border-brand-light/10"><div class="flex items-center gap-2"><i data-lucide="${item.icon}" class="w-4 h-4 text-brand-light"></i><span class="text-sm font-bold text-white">${item.platform}</span></div></td>
+                    <td class="p-4 text-brand-light text-sm border-b border-brand-light/10 bg-brand-dark/30"><i data-lucide="building" class="w-3 h-3 inline-block ml-1 opacity-70"></i>${item.target}</td>
+                    <td class="p-4 border-b border-brand-light/10"><p class="font-bold text-white mb-1 leading-snug">${item.idea}</p><p class="text-xs text-brand-light/80"><span class="font-bold text-brand-accent">الزاوية:</span> ${item.angle}</p></td>
+                    <td class="p-4 text-sm text-brand-accent font-bold border-b border-brand-light/10">${item.roi}</td>
+                </tr>
+            `).join('');
+
+            // تحديث الجوال
+            const mobileCards = document.getElementById('mobile-cards');
+            mobileCards.innerHTML = filtered.map(item => `
+                <div class="glass-card p-5 rounded-2xl border-r-4 border-r-brand-accent relative overflow-hidden shadow-xl">
+                    <div class="absolute -left-4 -top-4 opacity-5 pointer-events-none">
+                         <i data-lucide="${item.icon}" class="w-24 h-24 text-brand-light"></i>
+                    </div>
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div class="flex gap-2 items-center">
+                            <span class="px-3 py-1 rounded border text-xs font-bold ${item.color}">${item.stage}</span>
+                            <span class="text-xs font-bold text-brand-accent">${item.day || '-'}</span>
+                        </div>
+                        <div class="flex items-center gap-1 bg-brand-dark/80 border border-brand-light/20 px-2 py-1 rounded text-xs font-bold text-white"><i data-lucide="${item.icon}" class="w-3 h-3 text-brand-light"></i>${item.platform}</div>
+                    </div>
+                    <div class="mb-3 relative z-10">
+                        <span class="text-xs text-brand-dark bg-brand-light px-2 py-1 rounded-md mb-2 inline-block font-bold"><i data-lucide="building" class="w-3 h-3 inline ml-1"></i>${item.target}</span>
+                        <h3 class="font-bold text-lg text-white leading-snug">${item.idea}</h3>
+                    </div>
+                    <div class="bg-[#1e293b]/80 border border-brand-light/10 rounded-xl p-3 text-sm space-y-2 relative z-10">
+                        <p class="text-white flex items-start gap-2"><i data-lucide="crosshair" class="w-4 h-4 mt-0.5 text-brand-light"></i><span><span class="text-brand-light text-xs block mb-0.5 font-bold">الزاوية الاستراتيجية:</span> ${item.angle}</span></p>
+                        <p class="text-brand-accent flex items-start gap-2 font-bold"><i data-lucide="trending-up" class="w-4 h-4 mt-0.5"></i><span><span class="text-brand-light text-xs block mb-0.5 font-normal">الهدف المتوقع:</span> ${item.roi}</span></p>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // تشغيل الرندر عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+    </script>
+</body>
+</html>
